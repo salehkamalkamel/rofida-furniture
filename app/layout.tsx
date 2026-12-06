@@ -2,6 +2,7 @@ import React from "react";
 import type { Metadata } from "next";
 import { IBM_Plex_Sans_Arabic } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
+import { GoogleTagManager } from "@next/third-parties/google";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
 
@@ -60,6 +61,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ar" dir="rtl">
+      <GoogleTagManager gtmId="GTM-KKNKQZG3" />
       <body
         className={`${ibmPlexArabic.className} antialiased bg-background text-foreground`}
       >
