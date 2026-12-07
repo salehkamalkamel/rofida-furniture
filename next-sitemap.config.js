@@ -1,6 +1,6 @@
 /** @type {import('next-sitemap').IConfig} */
 module.exports = {
-  siteUrl: "https://rofida-furniture.com",
+  siteUrl: siteConfig.siteUrl,
   generateRobotsTxt: true,
   trailingSlash: false,
   sitemapSize: 5000,
