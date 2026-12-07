@@ -40,10 +40,10 @@ export const categories: Category[] = [
     productCount: 124,
   },
   {
-    id: "shoe_rack",
+    id: "shoe-rack",
     name: "جزامات",
-    nameEn: "shoe_rack",
-    icon: "shoe_rack",
+    nameEn: "shoe-rack",
+    icon: "shoe-rack",
     image:
       "https://res.cloudinary.com/dz4gikdws/image/upload/v1770417522/WhatsApp_Image_2026-02-02_at_3.44.06_PM_lxbsyq.jpg",
     productCount: 89,
@@ -85,9 +85,9 @@ export const categories: Category[] = [
     productCount: 38,
   },
   {
-    id: "coffee corner",
+    id: "coffee-corner",
     name: "كافي كورنر",
-    nameEn: "coffee corner",
+    nameEn: "coffee-corner",
     icon: "coffee",
     image:
       "https://res.cloudinary.com/dz4gikdws/image/upload/v1770713338/2150354609_qjoaal.jpg",

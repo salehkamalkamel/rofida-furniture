@@ -2,48 +2,77 @@
 
 import { categories } from "@/lib/data";
 import { Search, SlidersHorizontal, X } from "lucide-react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useState, useCallback, useMemo } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useState, useCallback, useMemo, useEffect } from "react";
 import { useDebouncedCallback } from "use-debounce";
+
+interface ClientProductsFiltersProps {
+  productsLength: number;
+  initialCategory: string;
+  initialQuery: string;
+}
 
 export default function ClientProductsFilters({
   productsLength,
-}: {
-  productsLength: number;
-}) {
-  const searchParams = useSearchParams();
+  initialCategory,
+  initialQuery,
+}: ClientProductsFiltersProps) {
   const pathname = usePathname();
   const { replace } = useRouter();
 
-  const [query, setQuery] = useState(
-    searchParams.get("search")?.toString() || "",
-  );
-  const currentCategory = searchParams.get("category")?.toString() || "all";
+  const [query, setQuery] = useState(initialQuery);
+  const [currentCategory, setCurrentCategory] = useState(initialCategory);
+
+  // Keep local state in sync if the user uses browser back/forward buttons
+  useEffect(() => {
+    setQuery(initialQuery);
+  }, [initialQuery]);
+
+  useEffect(() => {
+    setCurrentCategory(initialCategory);
+  }, [initialCategory]);
 
   const updateParams = useCallback(
-    (key: string, value: string) => {
-      const params = new URLSearchParams(searchParams);
-      if (value && value !== "all") {
-        params.set(key, value);
-      } else {
-        params.delete(key);
+    (newQuery: string, newCategory: string) => {
+      const params = new URLSearchParams();
+
+      if (newQuery.trim()) {
+        params.set("search", newQuery.trim());
       }
 
-      if (key !== "page") params.delete("page");
+      if (newCategory && newCategory !== "all") {
+        params.set("category", newCategory);
+      }
 
-      replace(`${pathname}?${params.toString()}`, { scroll: false });
+      const queryString = params.toString();
+      replace(queryString ? `${pathname}?${queryString}` : pathname, {
+        scroll: false,
+      });
     },
-    [searchParams, pathname, replace],
+    [pathname, replace],
   );
 
   const handleSearch = useDebouncedCallback((val: string) => {
-    updateParams("search", val);
+    updateParams(val, currentCategory);
   }, 400);
+
+  const handleCategoryChange = (newCategory: string) => {
+    setCurrentCategory(newCategory);
+    updateParams(query, newCategory);
+  };
 
   const clearFilters = () => {
     setQuery("");
+    setCurrentCategory("all");
     replace(pathname, { scroll: false });
   };
+
+  // Dynamic <h1> based on the active category
+  const activeCategoryObj = useMemo(
+    () => categories.find((cat) => cat.id === currentCategory),
+    [currentCategory],
+  );
+  const pageHeading = activeCategoryObj ? activeCategoryObj.name : "المتجر";
 
   const categoryOptions = useMemo(
     () =>
@@ -61,7 +90,7 @@ export default function ClientProductsFilters({
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div className="shrink-0">
             <h1 className="text-3xl font-black text-foreground tracking-tighter uppercase leading-none">
-              المتجر
+              {pageHeading}
             </h1>
             <div className="flex items-center gap-2 mt-2">
               <span className="bg-secondary text-secondary-foreground px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider">
@@ -74,7 +103,11 @@ export default function ClientProductsFilters({
             <div className="relative flex-1 group">
               <div className="absolute right-4 top-1/2 -translate-y-1/2 text-foreground group-focus-within:text-primary transition-colors">
                 {query ? (
-                  <button onClick={clearFilters}>
+                  <button
+                    type="button"
+                    onClick={clearFilters}
+                    aria-label="مسح البحث"
+                  >
                     <X className="w-4 h-4 cursor-pointer" />
                   </button>
                 ) : (
@@ -95,7 +128,7 @@ export default function ClientProductsFilters({
             <div className="relative w-full sm:w-56">
               <select
                 value={currentCategory}
-                onChange={(e) => updateParams("category", e.target.value)}
+                onChange={(e) => handleCategoryChange(e.target.value)}
                 className="w-full h-14 px-4 bg-background border border-border border-r-0 rounded-none outline-none text-sm font-bold appearance-none cursor-pointer focus:border-primary transition-all pr-10"
               >
                 <option value="all">كل الفئات</option>
@@ -111,7 +144,9 @@ export default function ClientProductsFilters({
 
             {(query || currentCategory !== "all") && (
               <button
+                type="button"
                 onClick={clearFilters}
+                aria-label="إعادة ضبط الفلاتر"
                 className="cursor-pointer h-14 px-6 bg-destructive text-white flex items-center justify-center hover:opacity-90 transition-all font-bold uppercase text-xs"
               >
                 <X className="w-5 h-5" strokeWidth={3} />

@@ -1,6 +1,8 @@
-/** @type {import('next-sitemap').IConfig} */
-module.exports = {
-  siteUrl: siteConfig.siteUrl,
+import { siteConfig } from "./src/lib/site-config";
+import { categories } from "./src/lib/data";
+
+const config = {
+  siteUrl: siteConfig.url,
   generateRobotsTxt: true,
   trailingSlash: false,
   sitemapSize: 5000,
@@ -10,12 +12,24 @@ module.exports = {
   exclude: [
     "/auth/*",
     "/forbidden",
-
     "/account/*",
     "/api/*",
     "/_not-found",
     "/dashboard/*",
   ],
+
+  additionalPaths: async (config) => {
+    const categoryPaths = await Promise.all(
+      categories.map((cat) =>
+        config.transform(config, `/products?category=${cat.id}`, {
+          changefreq: "weekly",
+          priority: 0.8, // Slightly higher priority than default for main category pages
+        }),
+      ),
+    );
+
+    return categoryPaths;
+  },
 
   robotsTxtOptions: {
     policies: [
@@ -27,3 +41,5 @@ module.exports = {
     ],
   },
 };
+
+export default config;
