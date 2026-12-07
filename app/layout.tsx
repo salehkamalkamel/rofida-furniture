@@ -7,6 +7,7 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
 
 import { Toaster } from "@/components/ui/sonner";
+import { siteConfig } from "@/lib/site-config";
 
 const ibmPlexArabic = IBM_Plex_Sans_Arabic({
   subsets: ["arabic", "latin"],
@@ -15,26 +16,27 @@ const ibmPlexArabic = IBM_Plex_Sans_Arabic({
 });
 
 export const metadata: Metadata = {
-  title: "روفيدا للأثاث | أثاث عصري بجودة عالية وأسعار تنافسية في مصر",
-  description:
-    "روفيدا للأثاث بتقدّم أثاث عصري بتصميمات أنيقة وجودة عالية وأسعار تنافسية جدًا. شحن لجميع أنحاء مصر ، مع ضمان على جميع المنتجات.",
-  keywords: [
-    "روفيدا للأثاث",
-    "أثاث عصري",
-    "أثاث مودرن",
-    "أثاث منزلي",
-    "غرف نوم",
-    "تربيزة تلفزيون",
-    "تسريحات",
-    "مكاتب",
-    "أثاث في مصر",
-    "أثاث القاهرة",
-    "أثاث القليوبية",
-  ],
-  authors: [{ name: "Rovida Furniture" }],
-  creator: "روفيدا للأثاث",
-  publisher: "روفيدا للأثاث",
+  metadataBase: new URL(siteConfig.url),
+
+  title: {
+    default: `${siteConfig.name} | أثاث عصري بجودة عالية وأسعار تنافسية في مصر`,
+    template: `%s | ${siteConfig.name}`,
+  },
+
+  description: siteConfig.description,
+
+  authors: [{ name: siteConfig.name }],
+  creator: siteConfig.name,
+  publisher: siteConfig.name,
+
+  openGraph: {
+    siteName: siteConfig.name,
+    locale: siteConfig.locale,
+    type: "website",
+  },
+
   generator: "Next.js",
+
   icons: {
     icon: [
       {

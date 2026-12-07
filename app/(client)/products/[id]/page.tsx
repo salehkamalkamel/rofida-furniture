@@ -2,45 +2,64 @@ import { getProductById } from "@/actions/_actions";
 import ProductDetailContent from "@/components/client-product/product-details-content";
 import ProductsSection from "@/components/products-section";
 import db from "@/index";
-
+import { notFound } from "next/navigation";
 import type { Metadata } from "next";
+import { siteConfig } from "@/lib/site-config";
+import { cache } from "react";
 
-const BASE_URL = "https://rofida-furniture.com";
+
+const getProduct = cache(async (id: string) => {
+  const productId = Number(id);
+
+  if (!/^\d+$/.test(id) || !Number.isSafeInteger(productId) || productId <= 0) {
+    notFound();
+  }
+
+  const product = await getProductById(productId);
+
+  if (!product) {
+    notFound();
+  }
+
+  return product;
+});
 
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
-  const id = (await params).id;
-  const product = await getProductById(Number(id));
+ const { id } = await params;
+ const product = await getProduct(id);
 
   if (!product) {
-    return {
-      title: "المنتج غير موجود | روفيدا للأثاث",
-    };
+    notFound();
   }
 
+  const productUrl = `${siteConfig.url}/products/${product.id}`;
+
+  const description = `${product.name} من ${siteConfig.name}. تصميم عصري، جودة عالية، وإمكانية التعديل حسب الطلب. شحن لجميع محافظات مصر مع ضمان.`;
+
   return {
-    title: `روفيدا للأثاث | ${product.name} – ${product.category} مودرن`,
-    description: `${product.name} من روفيدا للأثاث. تصميم عصري، جودة عالية، وإمكانية التعديل حسب الطلب. شحن لجميع محافظات مصر مع ضمان.`,
+    title: product.name,
+    description,
 
     alternates: {
-      canonical: `${BASE_URL}/products/${product.id}`,
+      canonical: productUrl,
     },
 
     openGraph: {
-      url: `${BASE_URL}/products/${product.id}`,
-      title: product.name,
-      description: "أثاث مودرن قابل للتخصيص – شحن سريع داخل مصر",
-      images: product.images
-        ? [
-            {
-              url: product.images[0],
-              alt: product.name,
-            },
-          ]
-        : [],
+      url: productUrl,
+      title: `${product.name} | ${siteConfig.name}`,
+      description,
+      siteName: siteConfig.name,
+      locale: siteConfig.locale,
+      type: "website",
+
+      images: (product.images ?? []).map((image) => ({
+        url: image,
+        alt: product.name,
+      })),
     },
   };
 }
@@ -55,28 +74,40 @@ export default async function ProductDetailPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const { id } = await params;
-  const product = await getProductById(Number(id));
+const { id } = await params;
+const product = await getProduct(id);
+
+  if (!product) {
+    notFound();
+  }
+const productUrl = `${siteConfig.url}/products/${product.id}`;
 
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",
+    "@id": `${productUrl}#product`,
+    url: productUrl,
+
     name: product.name,
-    image: product.images?.[0],
+    image: product.images,
     description: product.detailedDescription,
+
     brand: {
       "@type": "Brand",
-      name: "روفيدا للأثاث",
+      name: siteConfig.name,
     },
+
     offers: {
       "@type": "Offer",
       price: product.price,
-      priceCurrency: "EGP",
+      priceCurrency: siteConfig.currency,
+
       availability:
         product.stockStatus !== "out_of_stock"
           ? "https://schema.org/InStock"
           : "https://schema.org/OutOfStock",
-      url: `${BASE_URL}/products/${product.id}`,
+
+      url: `${siteConfig.url}/products/${product.id}`,
     },
   };
 
@@ -85,7 +116,9 @@ export default async function ProductDetailPage({
       {/* Structured Data for Google */}
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+        }}
       />
       <ProductDetailContent product={product} similarProducts={[product]} />
       <ProductsSection
