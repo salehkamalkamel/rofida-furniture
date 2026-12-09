@@ -4,6 +4,7 @@ import { useTransition } from "react";
 import { ShoppingBag } from "lucide-react";
 import { addToCart } from "@/actions/cart-actions";
 import { toast } from "sonner";
+import posthog from "posthog-js";
 
 interface AddToCartProps {
   productId: number;
@@ -35,6 +36,12 @@ export function AddToCartButton({
       });
 
       if (result.success) {
+        posthog.capture("product_added_to_cart", {
+          product_id: productId,
+          quantity,
+          is_customized: isCustomized,
+          selected_color: selectedColor,
+        });
         toast.success("تمت إضافة المنتج للسلة", {
           action: {
             label: "عرض السلة",

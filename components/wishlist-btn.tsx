@@ -7,6 +7,7 @@ import {
   toggleWishlist,
 } from "@/actions/wishlist-actions";
 import { toast } from "sonner";
+import posthog from "posthog-js";
 
 export function WishlistButton({ productId }: { productId: number }) {
   const [isPending, startTransition] = useTransition();
@@ -27,6 +28,10 @@ export function WishlistButton({ productId }: { productId: number }) {
       const result = await toggleWishlist(productId);
       if (result.success) {
         setInWishlist(result.data.action === "added");
+        posthog.capture("wishlist_toggled", {
+          product_id: productId,
+          action: result.data.action,
+        });
         toast.success(
           result.data.action === "added"
             ? "تمت الإضافة للمفضلة"

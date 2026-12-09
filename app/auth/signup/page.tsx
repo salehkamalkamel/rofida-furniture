@@ -8,6 +8,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { toast } from "sonner";
+import posthog from "posthog-js";
 import {
   UserPlus,
   ArrowLeft,
@@ -86,7 +87,11 @@ export default function SignUpPage() {
           callbackURL: "/",
         },
         {
-          onSuccess: () => {
+          onSuccess: (ctx) => {
+            const user = ctx.data?.user;
+            if (posthog.__loaded && user?.id) {
+              posthog.identify(user.id, { email: user.email, name: user.name });
+            }
             toast.success("تم إنشاء الحساب بنجاح!");
             router.push("/");
           },

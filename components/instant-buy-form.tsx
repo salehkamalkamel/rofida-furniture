@@ -16,6 +16,7 @@ import {
   User,
 } from "lucide-react";
 import { toast } from "sonner";
+import posthog from "posthog-js";
 import { authClient } from "@/lib/auth-client";
 import { placeInstantOrder } from "@/actions/instant-buy-actions";
 import type { Address, ShippingRule } from "@/db/schema";
@@ -117,6 +118,15 @@ export function InstantBuyForm({
       });
 
       if (result.success && "orderId" in result) {
+        posthog.capture("instant_order_placed", {
+          order_id: result.orderId,
+          product_id: productData.productId,
+          quantity: productData.quantity,
+          is_customized: productData.isCustomized,
+          shipping_rule_id: selectedRule.id,
+          order_total: total,
+          payment_method: "cod",
+        });
         toast.success("تم تأكيد طلبك بنجاح!");
         router.push(`/instant-buy/success?orderId=${result.orderId}`);
       } else {

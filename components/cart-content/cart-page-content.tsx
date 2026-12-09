@@ -11,6 +11,7 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { toast } from "sonner";
+import posthog from "posthog-js";
 import {
   FullCart,
   FullCartResult,
@@ -36,6 +37,7 @@ export default function CartPageContent({
     startTransitionDelete(async () => {
       const res = await removeFromCart(itemId);
       if (!res.success) toast.error("فشل حذف المنتج");
+      else posthog.capture("cart_item_removed", { cart_item_id: itemId });
     });
   };
 
@@ -44,6 +46,11 @@ export default function CartPageContent({
     startTransitionQuantity(async () => {
       const res = await updateCartItemQuantity({ itemId, quantity: newQty });
       if (!res.success) toast.error("فشل تحديث الكمية");
+      else
+        posthog.capture("cart_item_quantity_updated", {
+          cart_item_id: itemId,
+          quantity: newQty,
+        });
     });
   };
 

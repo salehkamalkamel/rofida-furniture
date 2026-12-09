@@ -3,6 +3,7 @@ import { authClient } from "@/lib/auth-client";
 import { LogOut } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
+import posthog from "posthog-js";
 
 export default function LogoutBtn() {
   const [isPending, startTranstion] = useTransition();
@@ -10,6 +11,7 @@ export default function LogoutBtn() {
   function handleSignout() {
     startTranstion(async () => {
       await authClient.signOut();
+      if (posthog.__loaded) posthog.reset();
       router.refresh();
     });
   }

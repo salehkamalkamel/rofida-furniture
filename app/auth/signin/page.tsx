@@ -8,6 +8,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { toast } from "sonner";
+import posthog from "posthog-js";
 import {
   Lock,
   Mail,
@@ -49,7 +50,11 @@ export default function SignInPage() {
     await authClient.signIn.email(
       { email: data.email, password: data.password, callbackURL: "/" },
       {
-        onSuccess: () => {
+        onSuccess: (ctx) => {
+          const user = ctx.data?.user;
+          if (posthog.__loaded && user?.id) {
+            posthog.identify(user.id, { email: user.email, name: user.name });
+          }
           toast.success("تم تسجيل الدخول بنجاح!");
           router.push("/");
         },

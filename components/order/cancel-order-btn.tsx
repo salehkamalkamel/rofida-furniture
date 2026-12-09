@@ -3,6 +3,7 @@ import { cancelOrder } from "@/actions/order-actions";
 import { X } from "lucide-react";
 import { useTransition } from "react";
 import { toast } from "sonner";
+import posthog from "posthog-js";
 
 export default function CancelOrderButton({ orderId }: { orderId: number }) {
   const [isPending, startTransition] = useTransition();
@@ -13,6 +14,7 @@ export default function CancelOrderButton({ orderId }: { orderId: number }) {
     startTransition(async () => {
       const res = await cancelOrder(orderId);
       if (res.success) {
+        posthog.capture("order_cancelled", { order_id: orderId });
         toast.success("تم إلغاء الطلب بنجاح");
       } else {
         toast.error("حدث خطأ أثناء إلغاء الطلب");

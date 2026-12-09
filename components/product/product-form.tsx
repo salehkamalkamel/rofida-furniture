@@ -26,6 +26,7 @@ import {
   Loader2,
 } from "lucide-react";
 import { toast } from "sonner";
+import posthog from "posthog-js";
 import { createProduct } from "@/actions/_actions";
 import { useUnsavedChanges } from "@/hooks/use-unsaved-changes";
 import { cn } from "@/lib/utils"; // Assuming you have a cn utility, if not use template literals
@@ -112,6 +113,12 @@ export default function ProductForm() {
         }
         toast.error(result.error);
       } else {
+        posthog.capture("product_created", {
+          category_id: data.categoryId,
+          stock_status: data.stockStatus,
+          availability_status: data.availableStatus,
+          image_count: data.images?.length ?? 0,
+        });
         toast.success("تم حفظ المنتج بنجاح!");
         methods.reset();
       }

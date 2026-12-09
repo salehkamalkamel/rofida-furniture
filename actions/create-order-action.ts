@@ -17,6 +17,7 @@ import { findShippingRule } from "./order-actions";
 import { calculateOrderTotals } from "@/lib/pricing/calculateOrder";
 import { Resend } from "resend";
 import EmailTemplate from "@/components/email-template";
+import { logToPostHog } from "@/lib/posthog-logger";
 
 /* =========================
    ERRORS
@@ -141,6 +142,9 @@ export async function createOrder(addressId: number, shippingRuleId: number) {
     });
     if (error) {
       console.error(error);
+      logToPostHog("error", "order_confirmation_email_failed", {
+        order_id: order.id,
+      });
     }
     console.log("create order data:", data);
     /* =========================
@@ -148,6 +152,17 @@ export async function createOrder(addressId: number, shippingRuleId: number) {
     ========================= */
     revalidatePath("/cart");
     revalidatePath("/orders");
+
+    logToPostHog(
+      "info",
+      "order_created",
+      {
+        order_id: order.id,
+        item_count: cart.items.length,
+        total_amount: totals.total,
+      },
+      { flushAfterResponse: true },
+    );
 
     return {
       success: true,

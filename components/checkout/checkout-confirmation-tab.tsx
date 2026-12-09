@@ -6,6 +6,7 @@ import { useTransition } from "react";
 import { toast } from "sonner";
 import { PackageCheck, Truck, Banknote, ShieldAlert, Zap } from "lucide-react";
 import { createOrder } from "@/actions/create-order-action";
+import posthog from "posthog-js";
 
 type Props = {
   address: Address;
@@ -23,6 +24,11 @@ export default function CheckoutConfirmationTab({
     startTransitionPLaceOrder(async () => {
       const res = await createOrder(address.id, currentShippingRule);
       if (res.success) {
+        posthog.capture("order_placed", {
+          order_id: res.orderId,
+          shipping_rule_id: currentShippingRule,
+          payment_method: "cod",
+        });
         toast.success("تم تأكيد العملية - جاري تحويلك");
         router.push(`/checkout/success?orderId=${res.orderId}`);
       } else {
