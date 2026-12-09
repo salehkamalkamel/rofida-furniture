@@ -12,6 +12,7 @@ import {
 import { eq, and } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import db from "@/index";
+import { logToPostHog } from "@/lib/posthog-logger";
 
 interface InstantOrderPayload {
   addressId?: number;
@@ -132,10 +133,27 @@ export async function placeInstantOrder(payload: InstantOrderPayload) {
       });
 
       revalidatePath("/instant-buy/success");
+      logToPostHog(
+        "info",
+        "instant_order_created",
+        {
+          order_id: newOrder.id,
+          product_id: product.id,
+          quantity: payload.productData.quantity,
+          total_amount: totalAmount,
+        },
+        { flushAfterResponse: true },
+      );
       return { success: true, orderId: newOrder.id };
     });
   } catch (error: any) {
     console.error("Order Error:", error);
+    logToPostHog(
+      "error",
+      "instant_order_failed",
+      { product_id: payload.productData.productId },
+      { flushAfterResponse: true },
+    );
     return {
       success: false,
       error: error.message || "حدث خطأ أثناء تنفيذ الطلب",

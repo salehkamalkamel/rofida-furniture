@@ -5,6 +5,7 @@ import HeaderLayout from "./header-layout";
 import { getCartItemsCount } from "@/actions/cart-actions";
 import { getWishlistItemsCount } from "@/actions/wishlist-actions";
 import { authClient } from "@/lib/auth-client";
+import posthog from "posthog-js";
 
 export default function Header() {
   const [cartLength, setCartLength] = useState(0);
@@ -14,6 +15,16 @@ export default function Header() {
   useEffect(() => {
     authClient.getSession().then((session) => {
       setIsAuthenticated(Boolean(session));
+      // Re-establish identity on page load / after OAuth redirects
+      const user = session?.data?.user;
+      if (
+        posthog.__loaded &&
+        user?.id &&
+        !user.isAnonymous &&
+        posthog.get_distinct_id() !== user.id
+      ) {
+        posthog.identify(user.id, { email: user.email, name: user.name });
+      }
     });
 
     getCartItemsCount().then((res) => {
