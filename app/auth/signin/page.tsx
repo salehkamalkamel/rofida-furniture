@@ -191,17 +191,9 @@ export default function SignInPage() {
               </div>
 
               <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <label className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
-                    <Lock className="w-3 h-3" /> كلمة المرور [PASS_KEY]
-                  </label>
-                  <Link
-                    href="/auth/forgot-password"
-                    className="text-[9px] font-black text-primary uppercase hover:underline"
-                  >
-                    نسيت كلمة المرور؟
-                  </Link>
-                </div>
+                <label className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+                  <Lock className="w-3 h-3" /> كلمة المرور [PASS_KEY]
+                </label>
                 <input
                   type="password"
                   {...register("password")}

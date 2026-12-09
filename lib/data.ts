@@ -422,7 +422,7 @@ export const products: Product[] = [
 export const heroSlides = [
   {
     id: 1,
-    title: "تصميم جذاب ومتين",
+    title: "أثاث عصري بتصميم جذاب ومتين",
     subtitle: "اكتشف مجموعتنا الجديدة من الأثاث العصري",
     image:
       "https://res.cloudinary.com/dz4gikdws/image/upload/v1770623361/mid-century-modern-living-room-with-armchair-lamp_pjt4zm.jpg",

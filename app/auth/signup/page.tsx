@@ -188,6 +188,11 @@ export default function SignUpPage() {
       {/* LEFT SIDE: ENTRY TERMINAL */}
       <div className="flex-1 flex flex-col items-center justify-center p-6 sm:p-12 relative">
         <div className="w-full max-w-md">
+          <div className="mb-8 text-center lg:text-right">
+            <h1 className="text-4xl font-black text-foreground mb-2 tracking-tighter">
+              إنشاء حساب جديد
+            </h1>
+          </div>
           {/* Progress Header */}
           <div className="mb-10">
             <div className="flex items-center justify-between mb-4">

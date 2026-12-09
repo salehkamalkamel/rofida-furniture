@@ -68,12 +68,20 @@ export default function HeroCarousel() {
                     </span>
                   </div>
 
-                  {/* Title - Responsive sizing to prevent massive text on small screens */}
-                  <h2
-                    className={`text-4xl md:text-7xl lg:text-8xl font-black text-white leading-[0.9] tracking-tighter uppercase transition-all delay-500 duration-700 ${isActive ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"}`}
-                  >
-                    {slide.title}
-                  </h2>
+                  {/* Title - Use <h1> only on the first slide for a single homepage H1 */}
+                  {index === 0 ? (
+                    <h1
+                      className={`text-4xl md:text-7xl lg:text-8xl font-black text-white leading-[0.9] tracking-tighter uppercase transition-all delay-500 duration-700 ${isActive ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"}`}
+                    >
+                      {slide.title}
+                    </h1>
+                  ) : (
+                    <h2
+                      className={`text-4xl md:text-7xl lg:text-8xl font-black text-white leading-[0.9] tracking-tighter uppercase transition-all delay-500 duration-700 ${isActive ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"}`}
+                    >
+                      {slide.title}
+                    </h2>
+                  )}
 
                   {/* Subtitle - Shorter line clamp for mobile */}
                   <p
