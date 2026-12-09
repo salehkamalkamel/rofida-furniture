@@ -49,6 +49,7 @@ export default function HeroCarousel() {
               src={slide.image || "/placeholder.svg"}
               alt={slide.title}
               fill
+              sizes="100vw"
               priority={index === 0}
               className={`object-cover transition-transform duration-6000 ${isActive ? "scale-110" : "scale-100"}`}
             />

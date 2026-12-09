@@ -40,6 +40,7 @@ export default function CategoriesSection() {
                 src={category.image || "/placeholder.svg"}
                 alt={category.name}
                 fill
+                sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
                 className="object-cover grayscale hover:grayscale-0 transition-all duration-700 will-change-transform group-hover:scale-110"
               />
 

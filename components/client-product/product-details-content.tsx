@@ -87,6 +87,7 @@ export default function ProductDetailContent({
                 src={product.images?.[selectedImage] || "/placeholder.svg"}
                 alt={product.name}
                 fill
+                sizes="(max-width: 1024px) 100vw, 50vw"
                 className="object-cover"
                 priority
               />
@@ -115,7 +116,13 @@ export default function ProductDetailContent({
                       : "border-foreground/10 opacity-50"
                   }`}
                 >
-                  <Image src={img} alt="" fill className="object-cover" />
+                  <Image
+                    src={img}
+                    alt={`${product.name} - صورة ${idx + 1}`}
+                    fill
+                    sizes="(max-width: 768px) 20vw, 120px"
+                    className="object-cover"
+                  />
                 </button>
               ))}
             </div>
