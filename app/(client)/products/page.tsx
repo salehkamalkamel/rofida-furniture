@@ -38,6 +38,8 @@ export async function generateMetadata({
     ? `تصفح أحدث تشكيلة ${activeCategory.name} من روفيدا للأثاث. تصاميم عصرية وخامات عالية الجودة مع توصيل لجميع المحافظات في مصر.`
     : "اكتشف مجموعة روفيدا للأثاث: تربيزة تلفزيون، تسريحات، مكاتب وأثاث مودرن بجودة عالية وأسعار تنافسية. تصفح تشكيلتنا الواسعة الآن!";
 
+  const hasInvalidCategory = rawCategory !== "all" && !activeCategory;
+
   return {
     title,
     description,
@@ -50,8 +52,8 @@ export async function generateMetadata({
       description,
       url: canonicalPath,
     },
-    // Prevent Google from indexing infinite internal search query URLs
-    ...(query
+    // Prevent Google from indexing internal search queries or unrecognized category parameters
+    ...(query || hasInvalidCategory
       ? {
           robots: {
             index: false,

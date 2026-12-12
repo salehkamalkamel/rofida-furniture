@@ -1,3 +1,17 @@
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "سياسة الاسترجاع والضمان",
+  description:
+    "تعرف على سياسة المعاينة عند الاستلام والاسترجاع خلال 14 يوم والضمان لمدة سنة كاملة على جميع منتجات روفيدا للأثاث.",
+  alternates: {
+    canonical: "/return-policy",
+  },
+  openGraph: {
+    url: "/return-policy",
+  },
+};
+
 export default function ReturnPolicyPage() {
   return (
     <div

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import HeroCarousel from "@/components/hero-carousel";
 import CategoriesSection from "@/components/categories-section";
 import ProductsSection from "@/components/products-section";
@@ -7,6 +8,16 @@ import ProductsSectionSkeleton from "@/components/skeleton/products-section-skel
 import HeaderSkeleton from "@/components/skeleton/header-skeleton";
 import Header from "@/components/header";
 import Footer from "@/components/footer";
+import { siteConfig } from "@/lib/site-config";
+
+export const metadata: Metadata = {
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    url: siteConfig.url,
+  },
+};
 
 export default function HomePage() {
   return (
